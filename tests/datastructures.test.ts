@@ -18,21 +18,19 @@ const OFFSET_SQUARE_VERTICES = [
 describe("meshToThreeJS", () => {
   it("places the object's own origin at the mesh's bounding-box center, not the world origin", () => {
     const mesh = new Mesh({
-      data: {
-        guid: "mesh-guid",
-        name: "Mesh",
-        vertices: OFFSET_SQUARE_VERTICES,
-        faceVertices: [0, 1, 2, 3],
-        faceSizes: [4],
-        attributes: {},
-        vertexAttributeColumns: [],
-        faceAttributeColumns: [],
-        edgeAttributeColumns: [],
-        edgeKeys: [],
-        defaultVertexAttributes: {},
-        defaultFaceAttributes: {},
-        defaultEdgeAttributes: {},
-      },
+      guid: "mesh-guid",
+      name: "Mesh",
+      vertices: OFFSET_SQUARE_VERTICES,
+      faceVertices: [0, 1, 2, 3],
+      faceSizes: [4],
+      attributes: {},
+      vertexAttributeColumns: [],
+      faceAttributeColumns: [],
+      edgeAttributeColumns: [],
+      edgeKeys: [],
+      defaultVertexAttributes: {},
+      defaultFaceAttributes: {},
+      defaultEdgeAttributes: {},
     });
 
     const result = meshToThreeJS(mesh);
@@ -61,12 +59,10 @@ describe("meshToThreeJS", () => {
 describe("polyhedronToThreeJS", () => {
   it("places the object's own origin at the mesh's bounding-box center, not the world origin", () => {
     const polyhedron = new Polyhedron({
-      data: {
-        guid: "polyhedron-guid",
-        name: "Polyhedron",
-        vertices: OFFSET_SQUARE_VERTICES,
-        faces: [{ vertexIndices: [0, 1, 2, 3] }],
-      },
+      guid: "polyhedron-guid",
+      name: "Polyhedron",
+      vertices: OFFSET_SQUARE_VERTICES,
+      faces: [{ vertexIndices: [0, 1, 2, 3] }],
     });
 
     const result = polyhedronToThreeJS(polyhedron);

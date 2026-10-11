@@ -4,7 +4,6 @@ import {
   Circle,
   Cone,
   Cylinder,
-  Dictionary,
   Frame,
   Line,
   Mesh,
@@ -16,7 +15,7 @@ import {
   Sphere,
   Torus,
   Vector,
-  pbDumpBytes,
+  pbDump,
 } from "@gramaziokohler/compas-pb-ts";
 
 import { createViewer } from "../dist-lib/index.js";
@@ -48,14 +47,7 @@ const frame = (name, x, y, z = 0) => ({
   yaxis: vector(0, 1, 0),
 });
 
-const commandValue = (value) =>
-  typeof value === "number" ? { doubleValue: value } : { value };
-const command = (values) =>
-  new Dictionary({
-    items: Object.fromEntries(
-      Object.entries(values).map(([key, value]) => [key, commandValue(value)]),
-    ),
-  });
+const command = (values) => values;
 
 const cells = [
   {
@@ -246,9 +238,9 @@ const cells = [
 ];
 
 for (const cell of cells) {
-  viewer.dispatch(pbDumpBytes(cell.object));
+  viewer.dispatch(pbDump(cell.object));
   viewer.dispatch(
-    pbDumpBytes(
+    pbDump(
       command({
         dispatch: "text_tag",
         guid: `${id(cell.name)}-label`,
@@ -266,7 +258,7 @@ for (const sceneCommand of [
   { dispatch: "scene", type: "camera_target", x: 6, y: 6, z: 0.5 },
   { dispatch: "scene", type: "camera_position", x: 18, y: -15, z: 20 },
 ]) {
-  viewer.dispatch(pbDumpBytes(command(sceneCommand)));
+  viewer.dispatch(pbDump(command(sceneCommand)));
 }
 
 document.body.dataset.exampleReady = "true";

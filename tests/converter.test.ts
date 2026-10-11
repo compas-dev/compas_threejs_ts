@@ -184,21 +184,33 @@ describe("shapes along their frame's z-axis, as in COMPAS", () => {
 
   it("a cylinder is centered on its frame, along z", () => {
     const cylinder = new Cylinder({
-      data: { guid: "c", name: "Cylinder", frame, radius: 1, height: 4 },
+      guid: "c",
+      name: "Cylinder",
+      frame,
+      radius: 1,
+      height: 4,
     });
     expect(extent(convertToThreeJSGeometry(cylinder))).toEqual([-2, 2, -1, 1]);
   });
 
   it("a cone stands on its frame, its apex along z", () => {
     const cone = new Cone({
-      data: { guid: "c", name: "Cone", frame, radius: 1, height: 4 },
+      guid: "c",
+      name: "Cone",
+      frame,
+      radius: 1,
+      height: 4,
     });
     expect(extent(convertToThreeJSGeometry(cone))).toEqual([0, 4, -1, 1]);
   });
 
   it("a capsule is centered on its frame, along z", () => {
     const capsule = new Capsule({
-      data: { guid: "c", name: "Capsule", frame, radius: 1, height: 4 },
+      guid: "c",
+      name: "Capsule",
+      frame,
+      radius: 1,
+      height: 4,
     });
     expect(extent(convertToThreeJSGeometry(capsule))).toEqual([-3, 3, -1, 1]);
   });
