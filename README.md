@@ -52,9 +52,7 @@ const viewer = createViewer(document.querySelector<HTMLElement>("#viewer")!, {
 });
 
 const box = new Box({
-  data: {
-    // frame and dimensions...
-  },
+  // frame and dimensions...
 });
 
 viewer.dispatch(pbDumpBytes(box));
@@ -83,10 +81,10 @@ to the user as an error notice.
 
 `pbDumpBytes` is the TypeScript equivalent of Python's `compas_pb.pb_dump_bts`: it adds the complete COMPAS-Protobuf message envelope around any supported wrapper object.
 
-The viewer decodes that envelope with the 2.x `pbLoadBytes` API. Protobuf lists
+The viewer decodes that envelope with the 3.x `pbLoadBytes` API. Protobuf lists
 and dictionaries are materialized recursively as plain JavaScript arrays and
 objects before dispatch. The npm package major and wire-format version are
-independent: `compas-pb-ts` 2.x still targets the `compas_pb` 1.x wire format.
+independent: `compas-pb-ts` 3.x still targets the `compas_pb` 1.x wire format.
 
 The dispatcher also walks protobuf lists and dictionaries recursively, rendering
 the supported geometry objects they contain. In `websocket` mode the standalone

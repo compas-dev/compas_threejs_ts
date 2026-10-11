@@ -19,20 +19,18 @@ import {
 describe("convertToThreeJSGeometry", () => {
   it("converts a box to renderable scene geometry", () => {
     const box = new Box({
-      data: {
-        guid: "box-guid",
-        name: "Box",
-        frame: {
-          guid: "box-frame-guid",
-          name: "Frame",
-          point: { guid: "", name: "", x: 4, y: 5, z: 6 },
-          xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
-          yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
-        },
-        xsize: 1,
-        ysize: 2,
-        zsize: 3,
+      guid: "box-guid",
+      name: "Box",
+      frame: {
+        guid: "box-frame-guid",
+        name: "Frame",
+        point: { guid: "", name: "", x: 4, y: 5, z: 6 },
+        xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
+        yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
       },
+      xsize: 1,
+      ysize: 2,
+      zsize: 3,
     });
 
     const converted = convertToThreeJSGeometry(box);
@@ -54,11 +52,9 @@ describe("convertToThreeJSGeometry", () => {
       [0, 0],
     ];
     const polygon = new Polygon({
-      data: {
-        guid: "polygon-guid",
-        name: "Polygon",
-        points: corners.flatMap(([x, y]) => [x!, y!, 0]),
-      },
+      guid: "polygon-guid",
+      name: "Polygon",
+      points: corners.flatMap(([x, y]) => [x!, y!, 0]),
     });
 
     const mesh = convertToThreeJSGeometry(polygon) as THREE.Mesh;
@@ -86,25 +82,23 @@ describe("convertToThreeJSGeometry", () => {
 
   it("samples an arc between its start and end angles", () => {
     const arc = new Arc({
-      data: {
-        guid: "arc-guid",
-        name: "Arc",
-        circle: {
+      guid: "arc-guid",
+      name: "Arc",
+      circle: {
+        guid: "",
+        name: "Circle",
+        radius: 2,
+        frame: {
           guid: "",
-          name: "Circle",
-          radius: 2,
-          frame: {
-            guid: "",
-            name: "Frame",
-            point: { guid: "", name: "", x: 1, y: 1, z: 0 },
-            xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
-            yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
-          },
+          name: "Frame",
+          point: { guid: "", name: "", x: 1, y: 1, z: 0 },
+          xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
+          yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
         },
-        // compas-pb-ts 2.0.0 rejects an angle of exactly 0 as "missing".
-        startAngle: Math.PI / 2,
-        endAngle: Math.PI,
       },
+      // compas-pb-ts 3.0.0 still rejects an angle of exactly 0 as "missing".
+      startAngle: Math.PI / 2,
+      endAngle: Math.PI,
     });
 
     const line = convertToThreeJSGeometry(arc) as THREE.Line;
@@ -126,14 +120,12 @@ describe("convertToThreeJSGeometry", () => {
 
   it("rejects mathematical data instead of adding it to a scene", () => {
     const quaternion = new Quaternion({
-      data: {
-        guid: "quaternion-guid",
-        name: "Quaternion",
-        w: 0.5,
-        x: 0.5,
-        y: 0.5,
-        z: 0.5,
-      },
+      guid: "quaternion-guid",
+      name: "Quaternion",
+      w: 0.5,
+      x: 0.5,
+      y: 0.5,
+      z: 0.5,
     });
 
     expect(() => convertToThreeJSGeometry(quaternion)).toThrowError(
@@ -146,18 +138,16 @@ describe("convertToThreeJSGeometry", () => {
 
   it("classifies Graph as planned renderable geometry", () => {
     const graph = new Graph({
-      data: {
-        guid: "graph-guid",
-        name: "Graph",
-        nodeKeys: [],
-        nodeAttributes: [],
-        attributes: {},
-        defaultNodeAttributes: {},
-        defaultEdgeAttributes: {},
-        edgeU: [],
-        edgeV: [],
-        edgeAttributes: [],
-      },
+      guid: "graph-guid",
+      name: "Graph",
+      nodeKeys: [],
+      nodeAttributes: [],
+      attributes: {},
+      defaultNodeAttributes: {},
+      defaultEdgeAttributes: {},
+      edgeU: [],
+      edgeV: [],
+      edgeAttributes: [],
     });
 
     expect(() => convertToThreeJSGeometry(graph)).toThrowError(

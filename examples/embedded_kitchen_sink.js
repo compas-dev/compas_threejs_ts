@@ -52,14 +52,9 @@ const commandValue = (value) =>
   typeof value === "number" ? { doubleValue: value } : { value };
 const command = (values) =>
   new Dictionary({
-    data: {
-      items: Object.fromEntries(
-        Object.entries(values).map(([key, value]) => [
-          key,
-          commandValue(value),
-        ]),
-      ),
-    },
+    items: Object.fromEntries(
+      Object.entries(values).map(([key, value]) => [key, commandValue(value)]),
+    ),
   });
 
 const cells = [
@@ -68,34 +63,34 @@ const cells = [
     x: 0,
     y: 0,
     object: new Vector({
-      data: { guid: id("Vector"), name: "Vector", x: 1.4, y: 1, z: 1.2 },
+      guid: id("Vector"),
+      name: "Vector",
+      x: 1.4,
+      y: 1,
+      z: 1.2,
     }),
   },
   {
     name: "Frame",
     x: 4,
     y: 0,
-    object: new Frame({ data: frame("Frame", 4, 0) }),
+    object: new Frame(frame("Frame", 4, 0)),
   },
   {
     name: "Point",
     x: 8,
     y: 0,
-    object: new Point({
-      data: { guid: id("Point"), name: "Point", x: 8, y: 0, z: 0.5 },
-    }),
+    object: new Point({ guid: id("Point"), name: "Point", x: 8, y: 0, z: 0.5 }),
   },
   {
     name: "Line",
     x: 12,
     y: 0,
     object: new Line({
-      data: {
-        guid: id("Line"),
-        name: "Line",
-        start: point(11, -0.7, 0),
-        end: point(13, 0.7, 1.5),
-      },
+      guid: id("Line"),
+      name: "Line",
+      start: point(11, -0.7, 0),
+      end: point(13, 0.7, 1.5),
     }),
   },
   {
@@ -103,11 +98,9 @@ const cells = [
     x: 0,
     y: 4,
     object: new Pointcloud({
-      data: {
-        guid: id("Pointcloud"),
-        name: "Pointcloud",
-        points: [-1, 3.2, 0, -0.4, 4.6, 1, 0.3, 3.5, 1.5, 0.9, 4.4, 0.4],
-      },
+      guid: id("Pointcloud"),
+      name: "Pointcloud",
+      points: [-1, 3.2, 0, -0.4, 4.6, 1, 0.3, 3.5, 1.5, 0.9, 4.4, 0.4],
     }),
   },
   {
@@ -115,11 +108,9 @@ const cells = [
     x: 4,
     y: 4,
     object: new Polyline({
-      data: {
-        guid: id("Polyline"),
-        name: "Polyline",
-        points: [3, 3.2, 0, 3.5, 4.7, 1, 4.3, 3.3, 1.5, 5, 4.5, 0.3],
-      },
+      guid: id("Polyline"),
+      name: "Polyline",
+      points: [3, 3.2, 0, 3.5, 4.7, 1, 4.3, 3.3, 1.5, 5, 4.5, 0.3],
     }),
   },
   {
@@ -127,12 +118,10 @@ const cells = [
     x: 8,
     y: 4,
     object: new Circle({
-      data: {
-        guid: id("Circle"),
-        name: "Circle",
-        radius: 1.1,
-        frame: frame("Circle", 8, 4, 0.2),
-      },
+      guid: id("Circle"),
+      name: "Circle",
+      radius: 1.1,
+      frame: frame("Circle", 8, 4, 0.2),
     }),
   },
   {
@@ -140,12 +129,10 @@ const cells = [
     x: 12,
     y: 4,
     object: new Plane({
-      data: {
-        guid: id("Plane"),
-        name: "Plane",
-        point: point(12, 4, 0.5),
-        normal: vector(0.35, 0.2, 1),
-      },
+      guid: id("Plane"),
+      name: "Plane",
+      point: point(12, 4, 0.5),
+      normal: vector(0.35, 0.2, 1),
     }),
   },
   {
@@ -153,14 +140,12 @@ const cells = [
     x: 0,
     y: 8,
     object: new Box({
-      data: {
-        guid: id("Box"),
-        name: "Box",
-        frame: frame("Box", 0, 8, 0.7),
-        xsize: 2,
-        ysize: 2,
-        zsize: 1.4,
-      },
+      guid: id("Box"),
+      name: "Box",
+      frame: frame("Box", 0, 8, 0.7),
+      xsize: 2,
+      ysize: 2,
+      zsize: 1.4,
     }),
   },
   {
@@ -168,12 +153,10 @@ const cells = [
     x: 4,
     y: 8,
     object: new Sphere({
-      data: {
-        guid: id("Sphere"),
-        name: "Sphere",
-        radius: 1.1,
-        frame: frame("Sphere", 4, 8, 1.1),
-      },
+      guid: id("Sphere"),
+      name: "Sphere",
+      radius: 1.1,
+      frame: frame("Sphere", 4, 8, 1.1),
     }),
   },
   {
@@ -181,13 +164,11 @@ const cells = [
     x: 8,
     y: 8,
     object: new Cylinder({
-      data: {
-        guid: id("Cylinder"),
-        name: "Cylinder",
-        radius: 0.9,
-        height: 2.2,
-        frame: frame("Cylinder", 8, 8, 1.1),
-      },
+      guid: id("Cylinder"),
+      name: "Cylinder",
+      radius: 0.9,
+      height: 2.2,
+      frame: frame("Cylinder", 8, 8, 1.1),
     }),
   },
   {
@@ -195,13 +176,11 @@ const cells = [
     x: 12,
     y: 8,
     object: new Cone({
-      data: {
-        guid: id("Cone"),
-        name: "Cone",
-        radius: 1.1,
-        height: 2.4,
-        frame: frame("Cone", 12, 8, 1.2),
-      },
+      guid: id("Cone"),
+      name: "Cone",
+      radius: 1.1,
+      height: 2.4,
+      frame: frame("Cone", 12, 8, 1.2),
     }),
   },
   {
@@ -209,13 +188,11 @@ const cells = [
     x: 0,
     y: 12,
     object: new Capsule({
-      data: {
-        guid: id("Capsule"),
-        name: "Capsule",
-        radius: 0.65,
-        height: 1.4,
-        frame: frame("Capsule", 0, 12, 1.3),
-      },
+      guid: id("Capsule"),
+      name: "Capsule",
+      radius: 0.65,
+      height: 1.4,
+      frame: frame("Capsule", 0, 12, 1.3),
     }),
   },
   {
@@ -223,13 +200,11 @@ const cells = [
     x: 4,
     y: 12,
     object: new Torus({
-      data: {
-        guid: id("Torus"),
-        name: "Torus",
-        radiusAxis: 1,
-        radiusPipe: 0.32,
-        frame: frame("Torus", 4, 12, 1),
-      },
+      guid: id("Torus"),
+      name: "Torus",
+      radiusAxis: 1,
+      radiusPipe: 0.32,
+      frame: frame("Torus", 4, 12, 1),
     }),
   },
   {
@@ -237,21 +212,19 @@ const cells = [
     x: 8,
     y: 12,
     object: new Mesh({
-      data: {
-        guid: id("Mesh"),
-        name: "Mesh",
-        vertices: [7, 11, 0, 9, 11, 0, 9, 13, 0, 7, 13, 0, 8, 12, 2],
-        faceVertices: [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4, 0, 3, 2, 1],
-        faceSizes: [3, 3, 3, 3, 4],
-        attributes: {},
-        vertexAttributeColumns: [],
-        faceAttributeColumns: [],
-        edgeAttributeColumns: [],
-        edgeKeys: [],
-        defaultVertexAttributes: {},
-        defaultFaceAttributes: {},
-        defaultEdgeAttributes: {},
-      },
+      guid: id("Mesh"),
+      name: "Mesh",
+      vertices: [7, 11, 0, 9, 11, 0, 9, 13, 0, 7, 13, 0, 8, 12, 2],
+      faceVertices: [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4, 0, 3, 2, 1],
+      faceSizes: [3, 3, 3, 3, 4],
+      attributes: {},
+      vertexAttributeColumns: [],
+      faceAttributeColumns: [],
+      edgeAttributeColumns: [],
+      edgeKeys: [],
+      defaultVertexAttributes: {},
+      defaultFaceAttributes: {},
+      defaultEdgeAttributes: {},
     }),
   },
   {
@@ -259,17 +232,15 @@ const cells = [
     x: 12,
     y: 12,
     object: new Polyhedron({
-      data: {
-        guid: id("Polyhedron"),
-        name: "Polyhedron",
-        vertices: [11, 11, 0, 13, 11, 0, 12, 13, 0, 12, 12, 2],
-        faces: [
-          { vertexIndices: [0, 1, 3] },
-          { vertexIndices: [1, 2, 3] },
-          { vertexIndices: [2, 0, 3] },
-          { vertexIndices: [0, 2, 1] },
-        ],
-      },
+      guid: id("Polyhedron"),
+      name: "Polyhedron",
+      vertices: [11, 11, 0, 13, 11, 0, 12, 13, 0, 12, 12, 2],
+      faces: [
+        { vertexIndices: [0, 1, 3] },
+        { vertexIndices: [1, 2, 3] },
+        { vertexIndices: [2, 0, 3] },
+        { vertexIndices: [0, 2, 1] },
+      ],
     }),
   },
 ];

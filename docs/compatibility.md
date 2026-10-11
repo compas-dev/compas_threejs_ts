@@ -20,7 +20,7 @@ connections begin only when a viewer is created.
 
 | Component        | Supported version                  |
 | ---------------- | ---------------------------------- |
-| TypeScript codec | `@gramaziokohler/compas-pb-ts` 2.x |
+| TypeScript codec | `@gramaziokohler/compas-pb-ts` 3.x |
 | Python codec     | `compas_pb >=1,<2`                 |
 | Wire format      | `compas_pb` 1.x                    |
 
