@@ -636,6 +636,7 @@ export class ViewerRuntime {
       ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
     );
+    this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(pointer, this.camera);
     return this.raycaster.ray.clone();
   }
@@ -1126,6 +1127,7 @@ export class ViewerRuntime {
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
     );
     this.raycaster.layers.set(0);
+    this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(pointer, this.camera);
     const visible = Array.from(this.geometries)
       .filter(

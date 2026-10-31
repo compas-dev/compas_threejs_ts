@@ -50,7 +50,7 @@
     "build:app": "vite build",
     "build:library": "vite build --config vite.config.library.ts && node scripts/copy-library-types.mjs",
     "preview": "vite preview",
-    "test": "vitest run --exclude 'tests/browser/**'",
+    "test": "node --no-experimental-webstorage node_modules/vitest/vitest.mjs run --exclude 'tests/browser/**'",
     "test:watch": "vitest --exclude 'tests/browser/**'",
     "test:browser": "npm run build && playwright test",
     "test:package": "node scripts/test-package.mjs",
