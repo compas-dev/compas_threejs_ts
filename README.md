@@ -171,3 +171,33 @@ The page the Python `App` serves loads its workspace's plugins at runtime from
 maps `vue`, `three` and `@compas-dev/compas-threejs-ts` with an import map, so a plugin is
 built with those three left external and shares the page's copies. See
 `compas_threejs_essentials`, `compas_threejs_views` and `compas_threejs_draw`.
+
+## COMPAS 3 backend integration tests
+
+Keep the Python `compas_threejs` checkout beside this repository, and install its
+COMPAS 3 dependencies (including `compas_brep[occ]`) in a Python environment.
+Use the updated local `compas_pb_ts` build when testing unpublished ecosystem
+changes. Install the lockfile dependencies first; installing a local tarball
+with unconstrained dependency resolution can update the entire test toolchain.
+
+```sh
+npx playwright install chromium
+COMPAS_PYTHON=/path/to/python npm run test:integration
+```
+
+The suite starts its own Python backend on an available port. It checks real
+protobuf/WebSocket delivery, WebGL canvas pixels, removal, reconnect replay,
+backend transforms and browser-to-Python edits/callbacks. Screenshots are saved
+under `test-results/`. Core NURBS cases require a compatible evaluation provider
+and are skipped by the OCP-only fixture.
+
+To exercise a backend already running in Rhino, start
+`../compas_threejs/tests/browser_backend.py`'s `build_app(port).start()` in that
+Python runtime and use:
+
+```sh
+COMPAS_E2E_URL=http://127.0.0.1:PORT npm run test:integration
+```
+
+The tests clear and modify the fixture's scene. Use a dedicated fixture server;
+they do not take ownership of or stop an externally supplied server.
