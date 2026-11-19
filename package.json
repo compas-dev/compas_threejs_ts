@@ -65,6 +65,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@sparkjsdev/spark": "^2.4.0",
     "vue": "^3.5.41"
   },
   "peerDependencies": {

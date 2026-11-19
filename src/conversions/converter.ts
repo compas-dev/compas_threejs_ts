@@ -8,6 +8,7 @@ import {
   Cylinder,
   Ellipse,
   Frame,
+  GaussianSplats,
   Graph,
   Hyperbola,
   Line,
@@ -105,6 +106,8 @@ export function convertToThreeJSGeometry(object: unknown): THREE.Object3D {
       return GEOCONV.pointToThreeJS(object);
     case object instanceof Pointcloud:
       return GEOCONV.pointcloudToThreeJS(object);
+    case object instanceof GaussianSplats:
+      return GEOCONV.gaussianSplatsToThreeJS(object);
     case object instanceof Polygon:
       return GEOCONV.polygonToThreeJS(object);
     case object instanceof Polyline:

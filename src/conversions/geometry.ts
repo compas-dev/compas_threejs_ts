@@ -8,6 +8,7 @@ import {
   Cylinder,
   Ellipse,
   Frame,
+  GaussianSplats,
   Hyperbola,
   Line,
   Parabola,
@@ -500,6 +501,36 @@ export function pointToThreeJS(point: Point): THREE.Points {
   geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
   const material = new THREE.PointsMaterial({ size: 0.2, color: 0x0000ff });
   return new THREE.Points(geometry, material);
+}
+
+/** `userData` key marking the group that holds Gaussian splats. */
+export const GAUSSIAN_SPLATS = "compasGaussianSplats";
+
+/**
+ * Convert COMPAS Gaussian splats to a THREE.Group that holds a Spark `SplatMesh`.
+ *
+ * The splats arrive as an SPZ file. Spark, which renders them, is loaded on first
+ * use, so scenes without splats don't download it. The group is returned at once
+ * and receives the `SplatMesh` when Spark has loaded; the viewer adds the
+ * `SparkRenderer` that draws it.
+ *
+ * @param splats - COMPAS GaussianSplats protobuf object carrying an SPZ file
+ * @returns THREE.Group that will contain the splats
+ */
+export function gaussianSplatsToThreeJS(splats: GaussianSplats): THREE.Group {
+  const group = new THREE.Group();
+  group.name = splats.name;
+  group.userData[GAUSSIAN_SPLATS] = true;
+  // Spark may hand the buffer to a worker, so give it its own copy.
+  const fileBytes = splats.spz.slice();
+  void import("@sparkjsdev/spark")
+    .then(({ SplatMesh, SplatFileType }) => {
+      group.add(new SplatMesh({ fileBytes, fileType: SplatFileType.SPZ }));
+    })
+    .catch((error: unknown) => {
+      console.error("Could not load the Gaussian splats.", error);
+    });
+  return group;
 }
 
 /**
