@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.1](https://github.com/compas-dev/compas_threejs_ts/compare/v2.0.0...v2.0.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **conversions:** triangulate concave faces by ear clipping ([8bfaaca](https://github.com/compas-dev/compas_threejs_ts/commit/8bfaaca019dc973f23ebbd62ec5b77685bee5dec))
+* **conversions:** triangulate concave faces by ear clipping ([729190d](https://github.com/compas-dev/compas_threejs_ts/commit/729190d7e6b38ef146f2ad30acf731fb90b7708e))
+* **conversions:** type the ear-clipped triangles ([41a43bf](https://github.com/compas-dev/compas_threejs_ts/commit/41a43bf7fe83bcf767896762aae5bbb98854a2f9))
+
 ## [2.0.0](https://github.com/compas-dev/compas_threejs_ts/compare/v1.5.0...v2.0.0) (2026-11-17)
 
 
