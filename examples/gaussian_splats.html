@@ -10,7 +10,8 @@
   - `?src=<url>` loads another SPZ file.
   - `?pb=<url>` dispatches a protobuf message written by Python compas_pb instead, for
     example GaussianSplats (exact arrays) or SpzSplats, as written by
-    `compas_pb.pb_dump_bts(...)`.
+    `compas_pb.pb_dump_bts(...)`. `gaussian_splats.py` writes the raccoons as exact
+    arrays, upright and in Swiss coordinates, and prints the matching options.
   - `?upright=0` keeps the splats as stored. By default they are rotated from the
     Y-up frame of SPZ files to the Z-up viewer.
   - `?camera=x,y,z&target=x,y,z` places the camera. The defaults frame the raccoons.
@@ -122,8 +123,11 @@
           viewer.dispatch(pbDump({ dispatch: "scene", type, x, y, z }));
         }
         viewer.dispatch(message);
-        const guids = guidsOf(pbLoadBytes(message));
+        const size = `${(message.length / 1e6).toFixed(1)} MB message`;
+        status.textContent = size;
+        // Decoding the message again only to find its guids is slow for large messages.
         if (params.get("upright") !== "0") {
+          const guids = guidsOf(pbLoadBytes(message));
           for (const guid of guids) {
             viewer.dispatch(
               pbDump({
@@ -134,8 +138,8 @@
               }),
             );
           }
+          status.textContent = `${size}, ${guids.length} object(s)`;
         }
-        status.textContent = `${(message.length / 1e6).toFixed(1)} MB message, ${guids.length} object(s)`;
       }
 
       main().catch((error) => {

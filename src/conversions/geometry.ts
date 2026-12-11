@@ -528,7 +528,11 @@ function splatFileToGroup(
   void import("@sparkjsdev/spark")
     .then(({ SplatMesh, SplatFileType }) => {
       const fileType = kind === "ply" ? SplatFileType.PLY : SplatFileType.SPZ;
-      group.add(new SplatMesh({ fileBytes, fileType }));
+      // Spark packs positions as 16-bit floats unless asked for its extended encoding,
+      // which would undo the exact positions GaussianSplats carry. SPZ positions are
+      // 24-bit fixed point and fit the packed encoding.
+      const extSplats = kind === "ply";
+      group.add(new SplatMesh({ fileBytes, fileType, extSplats }));
     })
     .catch((error: unknown) => {
       console.error("Could not load the Gaussian splats.", error);
