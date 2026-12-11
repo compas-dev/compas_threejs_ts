@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>COMPAS 3 integration</title>
+    <style>
+      html,
+      body,
+      #app {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import * as THREE from "three";
+      import { createViewer } from "/src/library/index.ts";
+      const params = new URLSearchParams(location.search);
+      // `bounds` and `vertices` summarize the visible backend objects in world space.
+      window.__e2e = {
+        errors: [],
+        viewer: null,
+        bounds() {
+          const box = new THREE.Box3();
+          return window.__e2e.viewer.three
+            .objects()
+            .flatMap(({ guid, object }) => {
+              box.setFromObject(object);
+              if (box.isEmpty()) return [];
+              const { min, max } = box;
+              return [
+                {
+                  guid,
+                  min: { x: min.x, y: min.y, z: min.z },
+                  max: { x: max.x, y: max.y, z: max.z },
+                },
+              ];
+            });
+        },
+        vertices() {
+          const point = new THREE.Vector3();
+          return window.__e2e.viewer.three.objects().map(({ guid, object }) => {
+            const vertices = [];
+            object.updateMatrixWorld(true);
+            object.traverse((node) => {
+              const position = node.geometry?.getAttribute("position");
+              for (let i = 0; position && i < position.count; i++) {
+                point
+                  .fromBufferAttribute(position, i)
+                  .applyMatrix4(node.matrixWorld);
+                vertices.push({ x: point.x, y: point.y, z: point.z });
+              }
+            });
+            return { guid, vertices };
+          });
+        },
+      };
+      createViewer(document.querySelector("#app"), {
+        mode: "websocket",
+        showToolbar: false,
+        websocket: {
+          host: "127.0.0.1",
+          port: Number(params.get("port") || 8765),
+          workspace: params.get("workspace") || "main",
+        },
+        onError: (error) => window.__e2e.errors.push(String(error)),
+        plugins: [
+          {
+            name: "e2e",
+            setup: (viewer) => {
+              window.__e2e.viewer = viewer;
+            },
+          },
+        ],
+      });
+    </script>
+  </body>
+</html>

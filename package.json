@@ -50,9 +50,10 @@
     "build:app": "vite build",
     "build:library": "vite build --config vite.config.library.ts && node scripts/copy-library-types.mjs",
     "preview": "vite preview",
-    "test": "vitest run --exclude 'tests/browser/**'",
+    "test": "node --no-experimental-webstorage node_modules/vitest/vitest.mjs run --execArgv=--no-experimental-webstorage --exclude 'tests/browser/**'",
     "test:watch": "vitest --exclude 'tests/browser/**'",
     "test:browser": "npm run build && playwright test",
+    "test:integration": "playwright test compas3_integration --workers=1",
     "test:package": "node scripts/test-package.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build:app && npm run build:library",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
@@ -64,6 +65,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@sparkjsdev/spark": "^2.4.0",
     "vue": "^3.5.41"
   },
   "peerDependencies": {
@@ -72,7 +74,7 @@
   "devDependencies": {
     "@bufbuild/protobuf": "^2.13.0",
     "@eslint/js": "^10.0.1",
-    "@gramaziokohler/compas-pb-ts": "^2.0.0",
+    "@gramaziokohler/compas-pb-ts": "^3.0.0",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",

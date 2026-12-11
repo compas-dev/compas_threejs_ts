@@ -49,18 +49,16 @@
       });
 
       const box = new Box({
-        data: {
-          guid: crypto.randomUUID(),
-          name: "Box",
-          frame: {
-            point: { x: 0, y: 0, z: 0 },
-            xaxis: { x: 1, y: 0, z: 0 },
-            yaxis: { x: 0, y: 1, z: 0 },
-          },
-          xsize: 3,
-          ysize: 3,
-          zsize: 1,
+        guid: crypto.randomUUID(),
+        name: "Box",
+        frame: {
+          point: { x: 0, y: 0, z: 0 },
+          xaxis: { x: 1, y: 0, z: 0 },
+          yaxis: { x: 0, y: 1, z: 0 },
         },
+        xsize: 3,
+        ysize: 3,
+        zsize: 1,
       });
 
       viewer.dispatch(pbDumpBytes(box));
