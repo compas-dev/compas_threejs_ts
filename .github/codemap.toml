@@ -1,0 +1,11 @@
+# The map of this code base (https://github.com/gramaziokohler/codemap): see workflows/codemap.yml.
+title = "compas_threejs_ts"
+rooms = 12
+
+# Vue files can't be read yet: their .ts neighbours are on the map, they are not.
+include = ["*.ts", "*.js", "*.mjs"]
+exclude = ["docs/*", "examples/*", "tests/*", "*/node_modules/*", "*/dist/*", "dist-lib/*"]
+
+[index]
+typescript = ["."]
+setup = ["npm ci"]

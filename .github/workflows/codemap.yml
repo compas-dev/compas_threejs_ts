@@ -1,0 +1,32 @@
+# The code as a city, one HTML page: the run's "codemap" artifact. Download it, unzip it
+# and open index.html.
+name: codemap
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codemap
+  cancel-in-progress: true
+
+jobs:
+  codemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the history: churn, co-change, hotspots, owners
+      - uses: gramaziokohler/codemap@main
+        with:
+          config: .github/codemap.toml
+          out: codemap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codemap
+          path: codemap/
