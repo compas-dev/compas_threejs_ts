@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+  Gaussian splats in the embedded viewer.
+
+  Run `npm run dev` and open http://localhost:5173/examples/gaussian_splats.html.
+
+  By default it streams Niantic's raccoon family sample (24 MB, 932,560 splats) as
+  SpzSplats: the SPZ bytes go to Spark unchanged. Options:
+
+  - `?src=<url>` loads another SPZ file.
+  - `?pb=<url>` dispatches a protobuf message written by Python compas_pb instead, for
+    example GaussianSplats (exact arrays) or SpzSplats, as written by
+    `compas_pb.pb_dump_bts(...)`.
+  - `?upright=0` keeps the splats as stored. By default they are rotated from the
+    Y-up frame of SPZ files to the Z-up viewer.
+  - `?camera=x,y,z&target=x,y,z` places the camera. The defaults frame the raccoons.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gaussian splats in the COMPAS three.js viewer</title>
+    <style>
+      html,
+      body,
+      #viewer {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+      #status {
+        position: fixed;
+        left: 12px;
+        bottom: 12px;
+        font:
+          13px system-ui,
+          sans-serif;
+        color: #444;
+        background: rgb(255 255 255 / 80%);
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="viewer" aria-label="3D viewer"></div>
+    <div id="status" role="status">Loading…</div>
+
+    <script type="module">
+      import { createViewer } from "../src/library/index.ts";
+      import {
+        pbDump,
+        pbLoadBytes,
+        SpzSplats,
+      } from "@gramaziokohler/compas-pb-ts";
+
+      const RACCOONS =
+        "https://raw.githubusercontent.com/nianticlabs/spz/main/samples/racoonfamily.spz";
+      // A rotation of 90 degrees about X turns Y-up into Z-up.
+      const UPRIGHT = [
+        [1, 0, 0, 0],
+        [0, 0, -1, 0],
+        [0, 1, 0, 0],
+        [0, 0, 0, 1],
+      ];
+
+      const params = new URLSearchParams(location.search);
+      const camera = (params.get("camera") ?? "0.5,-1.2,-0.5")
+        .split(",")
+        .map(Number);
+      const target = (params.get("target") ?? "0.06,0.94,-0.6")
+        .split(",")
+        .map(Number);
+      const status = document.querySelector("#status");
+      const viewer = createViewer(document.querySelector("#viewer"), {
+        mode: "embedded",
+        defaultLighting: true,
+        showToolbar: false,
+        onError(error) {
+          console.error(error.code, error.message, error.details);
+          status.textContent = `Error: ${error.message}`;
+        },
+      });
+      window.addEventListener("pagehide", () => viewer.dispose(), {
+        once: true,
+      });
+
+      async function fetchBytes(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${response.status} for ${url}`);
+        return new Uint8Array(await response.arrayBuffer());
+      }
+
+      function guidsOf(message) {
+        if (Array.isArray(message)) return message.flatMap(guidsOf);
+        if (message && typeof message === "object" && "guid" in message) {
+          return [message.guid];
+        }
+        if (message && typeof message === "object") {
+          return Object.values(message).flatMap(guidsOf);
+        }
+        return [];
+      }
+
+      async function main() {
+        let message;
+        if (params.has("pb")) {
+          message = await fetchBytes(params.get("pb"));
+        } else {
+          const url = params.get("src") ?? RACCOONS;
+          const data = await fetchBytes(url);
+          const name = decodeURIComponent(url.split("/").pop());
+          message = pbDump(
+            new SpzSplats({ guid: crypto.randomUUID(), name, data }),
+          );
+        }
+        for (const [type, [x, y, z]] of [
+          ["camera_position", camera],
+          ["camera_target", target],
+        ]) {
+          viewer.dispatch(pbDump({ dispatch: "scene", type, x, y, z }));
+        }
+        viewer.dispatch(message);
+        const guids = guidsOf(pbLoadBytes(message));
+        if (params.get("upright") !== "0") {
+          for (const guid of guids) {
+            viewer.dispatch(
+              pbDump({
+                dispatch: "handle_geometry",
+                type: "apply_transform",
+                guid,
+                matrix: UPRIGHT,
+              }),
+            );
+          }
+        }
+        status.textContent = `${(message.length / 1e6).toFixed(1)} MB message, ${guids.length} object(s)`;
+      }
+
+      main().catch((error) => {
+        console.error(error);
+        status.textContent = `Error: ${error.message}`;
+      });
+    </script>
+  </body>
+</html>

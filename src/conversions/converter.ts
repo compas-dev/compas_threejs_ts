@@ -27,6 +27,7 @@ import {
   Scale,
   Shear,
   Sphere,
+  SpzSplats,
   Torus,
   Transformation,
   Translation,
@@ -108,6 +109,8 @@ export function convertToThreeJSGeometry(object: unknown): THREE.Object3D {
       return GEOCONV.pointcloudToThreeJS(object);
     case object instanceof GaussianSplats:
       return GEOCONV.gaussianSplatsToThreeJS(object);
+    case object instanceof SpzSplats:
+      return GEOCONV.spzSplatsToThreeJS(object);
     case object instanceof Polygon:
       return GEOCONV.polygonToThreeJS(object);
     case object instanceof Polyline:
