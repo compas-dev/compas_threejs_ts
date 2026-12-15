@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/compas-dev/compas_threejs_ts/compare/v2.0.1...v2.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* queue large replay batches without argument spreading ([bf4f8e0](https://github.com/compas-dev/compas_threejs_ts/commit/bf4f8e0a7118e2e5f7566ba6e4a7b151132d761d))
+
 ## [2.0.1](https://github.com/compas-dev/compas_threejs_ts/compare/v2.0.0...v2.0.1) (2026-12-09)
 
 
