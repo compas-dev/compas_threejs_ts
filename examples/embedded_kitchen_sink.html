@@ -43,6 +43,7 @@
         "imports": {
           "vue": "../node_modules/vue/dist/vue.esm-browser.js",
           "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/",
           "three/": "../node_modules/three/",
           "@gramaziokohler/compas-pb-ts": "../node_modules/@gramaziokohler/compas-pb-ts/dist/index.js",
           "@bufbuild/protobuf/wire": "../node_modules/@bufbuild/protobuf/dist/esm/wire/index.js"
@@ -54,7 +55,7 @@
   <body>
     <aside class="example-title">
       <strong>Embedded geometry kitchen sink</strong>
-      The 16 geometry types supported in 1.0, arranged in a 4×4 grid and
+      Every geometry type the viewer displays, from points to Gaussian splats,
       dispatched through the public protobuf API.
     </aside>
     <div id="viewer" aria-label="COMPAS geometry kitchen sink"></div>

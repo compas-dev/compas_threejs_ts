@@ -5,6 +5,7 @@ import {
   Cone,
   Cylinder,
   Frame,
+  GaussianSplats,
   Line,
   Mesh,
   Plane,
@@ -36,7 +37,7 @@ const viewer = createViewer(container, {
   },
 });
 
-const id = (name) => `kitchen-sink-${name.toLowerCase()}`;
+const id = (name) => `kitchen-sink-${name.toLowerCase().replaceAll(" ", "-")}`;
 const point = (x, y, z = 0) => ({ guid: "", name: "", x, y, z });
 const vector = (x, y, z = 0) => ({ guid: "", name: "", x, y, z });
 const frame = (name, x, y, z = 0) => ({
@@ -48,6 +49,35 @@ const frame = (name, x, y, z = 0) => ({
 });
 
 const command = (values) => values;
+
+// A torus knot of splats in rainbow colors. Generated rather than loaded, so the
+// example needs no download.
+const SH_C0 = 0.28209479177387814;
+const knot = (cx, cy, cz, count = 3000) => {
+  const positions = [];
+  const scales = [];
+  const rotations = [];
+  const opacities = [];
+  const sh = [];
+  for (let i = 0; i < count; i += 1) {
+    const t = (i / count) * 2 * Math.PI;
+    const r = 0.75 + 0.3 * Math.cos(3 * t);
+    positions.push(
+      cx + r * Math.cos(2 * t),
+      cy + r * Math.sin(2 * t),
+      cz + 0.3 * Math.sin(3 * t),
+    );
+    scales.push(0.06, 0.06, 0.06);
+    rotations.push(1, 0, 0, 0);
+    opacities.push(0.9);
+    const hue = i / count;
+    for (const phase of [0, 1 / 3, 2 / 3]) {
+      const color = 0.5 + 0.5 * Math.cos(2 * Math.PI * (hue + phase));
+      sh.push((color - 0.5) / SH_C0);
+    }
+  }
+  return { positions, scales, rotations, opacities, sh, degree: 0 };
+};
 
 const cells = [
   {
@@ -172,7 +202,8 @@ const cells = [
       name: "Cone",
       radius: 1.1,
       height: 2.4,
-      frame: frame("Cone", 12, 8, 1.2),
+      // A cone's frame is at the center of its base, not at its centroid.
+      frame: frame("Cone", 12, 8),
     }),
   },
   {
@@ -235,6 +266,16 @@ const cells = [
       ],
     }),
   },
+  {
+    name: "Gaussian splats",
+    x: 0,
+    y: 16,
+    object: new GaussianSplats({
+      guid: id("Gaussian splats"),
+      name: "Gaussian splats",
+      ...knot(0, 16, 1),
+    }),
+  },
 ];
 
 for (const cell of cells) {
@@ -255,8 +296,8 @@ for (const cell of cells) {
 
 for (const sceneCommand of [
   { dispatch: "scene", type: "world_axis", show: false },
-  { dispatch: "scene", type: "camera_target", x: 6, y: 6, z: 0.5 },
-  { dispatch: "scene", type: "camera_position", x: 18, y: -15, z: 20 },
+  { dispatch: "scene", type: "camera_target", x: 6, y: 8, z: 0.5 },
+  { dispatch: "scene", type: "camera_position", x: 15, y: -6, z: 12 },
 ]) {
   viewer.dispatch(pbDump(command(sceneCommand)));
 }

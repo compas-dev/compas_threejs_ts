@@ -93,8 +93,9 @@ Python package integration.
 
 For a broader visual smoke test, open
 `examples/embedded_kitchen_sink.html`. It uses the same public embedded API to
-display every geometry and helper type included in the 1.0 support matrix in a
-labelled 4×4 grid.
+display every geometry and helper type the viewer supports, including Gaussian
+splats, in a labelled grid. Serve it from the repository root with `npm run dev`
+after `npm run build:library`, and open `/examples/embedded_kitchen_sink.html`.
 
 Maintainers can find the dependency policy in
 [`docs/dependencies.md`](docs/dependencies.md) and the automated release flow in
