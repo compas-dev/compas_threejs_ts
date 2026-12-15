@@ -10,7 +10,11 @@ test("renders every supported geometry in embedded mode", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.hostname !== "127.0.0.1") externalRequests.push(request.url());
+    // blob: and data: URLs are generated in the page, such as the splats handed to Spark.
+    const remote = url.protocol === "http:" || url.protocol === "https:";
+    if (remote && url.hostname !== "127.0.0.1") {
+      externalRequests.push(request.url());
+    }
   });
 
   await page.goto("/examples/embedded_kitchen_sink.html");
@@ -19,7 +23,7 @@ test("renders every supported geometry in embedded mode", async ({ page }) => {
     "true",
   );
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator(".text-tag")).toHaveCount(16);
+  await expect(page.locator(".text-tag")).toHaveCount(17);
 
   const state = await page.evaluate(() => {
     const kitchenSink = (
@@ -36,7 +40,7 @@ test("renders every supported geometry in embedded mode", async ({ page }) => {
     };
   });
 
-  expect(state).toEqual({ cellCount: 16, errorCount: 0 });
+  expect(state).toEqual({ cellCount: 17, errorCount: 0 });
   expect(externalRequests).toEqual([]);
   expect(errors).toEqual([]);
 });

@@ -1,7 +1,7 @@
 # Python-generated protobuf fixtures
 
 These fixtures prove wire compatibility between Python `compas_pb` 1.x and
-`@gramaziokohler/compas-pb-ts` 2.x.
+`@gramaziokohler/compas-pb-ts` 3.x.
 
 They were generated from the canonical Python repository at version 1.1.0. The
 envelope wire version is 1.0.0. Protobuf serialization uses deterministic map

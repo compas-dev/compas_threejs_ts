@@ -3,8 +3,10 @@ import {
   ViewerConnection,
   workspaceId,
 } from "../communications/viewer_connection";
+import type { SparkRenderer } from "@sparkjsdev/spark";
 import {
   convertToThreeJSGeometry,
+  GAUSSIAN_SPLATS,
   matrix4FromRowMajor,
   UnsupportedCompasObjectError,
 } from "../conversions";
@@ -108,6 +110,8 @@ export class ViewerRuntime {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly renderer: THREE.WebGLRenderer;
+  // Draws Gaussian splats; created when the first splats arrive, so Spark loads only then.
+  private sparkRenderer: Promise<SparkRenderer> | null = null;
   readonly labelRenderer = new CSS2DRenderer();
   readonly controls: OrbitControls;
   readonly geometries = new Map<string, THREE.Object3D>();
@@ -636,6 +640,7 @@ export class ViewerRuntime {
       ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
     );
+    this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(pointer, this.camera);
     return this.raycaster.ray.clone();
   }
@@ -771,6 +776,12 @@ export class ViewerRuntime {
     this.disposeObject(this.axesHelper);
     this.clearDefaultLighting();
     this.highlightMaterial.dispose();
+    void this.sparkRenderer
+      ?.then((spark) => {
+        this.scene.remove(spark);
+        spark.dispose();
+      })
+      .catch(() => undefined);
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.labelRenderer.domElement.remove();
@@ -902,6 +913,7 @@ export class ViewerRuntime {
     this.applyGeometryMaterial(sceneKey, converted);
     this.scene.add(converted);
     this.geometries.set(sceneKey, converted);
+    if (converted.userData[GAUSSIAN_SPLATS]) this.ensureSparkRenderer();
     if (this.store.showEdges.value || this.edgedGuids.has(sceneKey)) {
       this.setEdges(converted, true);
     }
@@ -1126,6 +1138,7 @@ export class ViewerRuntime {
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
     );
     this.raycaster.layers.set(0);
+    this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(pointer, this.camera);
     const visible = Array.from(this.geometries)
       .filter(
@@ -1536,8 +1549,28 @@ export class ViewerRuntime {
     };
   }
 
+  private ensureSparkRenderer(): void {
+    if (this.sparkRenderer) return;
+    this.sparkRenderer = import("@sparkjsdev/spark").then(
+      ({ SparkRenderer }) => {
+        const spark = new SparkRenderer({ renderer: this.renderer });
+        if (this.disposed) spark.dispose();
+        else this.scene.add(spark);
+        return spark;
+      },
+    );
+    this.sparkRenderer.catch((error: unknown) => {
+      console.error("Could not load the Gaussian splat renderer.", error);
+    });
+  }
+
   private disposeObject(object: THREE.Object3D): void {
     object.traverse((child) => {
+      // Spark's splat meshes own GPU resources beyond a geometry and a material.
+      if (child.parent?.userData[GAUSSIAN_SPLATS]) {
+        (child as THREE.Object3D & { dispose?: () => void }).dispose?.();
+        return;
+      }
       if (child instanceof THREE.Light) child.dispose();
       const renderable = child as RenderableObject;
       renderable.geometry?.dispose();

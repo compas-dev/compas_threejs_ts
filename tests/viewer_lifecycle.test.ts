@@ -46,20 +46,18 @@ const viewers: Array<{ dispose(): void }> = [];
 function boxBytes(guid: string): Uint8Array {
   return pbDumpBytes(
     new Box({
-      data: {
-        guid,
-        name: "Box",
-        frame: {
-          guid: "frame-guid",
-          name: "Frame",
-          point: { guid: "", name: "", x: 0, y: 0, z: 0 },
-          xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
-          yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
-        },
-        xsize: 1,
-        ysize: 2,
-        zsize: 3,
+      guid,
+      name: "Box",
+      frame: {
+        guid: "frame-guid",
+        name: "Frame",
+        point: { guid: "", name: "", x: 0, y: 0, z: 0 },
+        xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
+        yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
       },
+      xsize: 1,
+      ysize: 2,
+      zsize: 3,
     }),
   );
 }
@@ -67,13 +65,11 @@ function boxBytes(guid: string): Uint8Array {
 function frameBytes(guid: string): Uint8Array {
   return pbDumpBytes(
     new Frame({
-      data: {
-        guid,
-        name: "Frame",
-        point: { guid: "", name: "", x: 0, y: 0, z: 0 },
-        xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
-        yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
-      },
+      guid,
+      name: "Frame",
+      point: { guid: "", name: "", x: 0, y: 0, z: 0 },
+      xaxis: { guid: "", name: "", x: 1, y: 0, z: 0 },
+      yaxis: { guid: "", name: "", x: 0, y: 1, z: 0 },
     }),
   );
 }
@@ -123,14 +119,12 @@ describe("createViewer", () => {
     viewer.dispatch(
       pbDumpBytes(
         new Quaternion({
-          data: {
-            guid: "quaternion-guid",
-            name: "Quaternion",
-            w: 0.5,
-            x: 0.5,
-            y: 0.5,
-            z: 0.5,
-          },
+          guid: "quaternion-guid",
+          name: "Quaternion",
+          w: 0.5,
+          x: 0.5,
+          y: 0.5,
+          z: 0.5,
         }),
       ),
     );

@@ -8,6 +8,7 @@ import {
   Cylinder,
   Ellipse,
   Frame,
+  GaussianSplats,
   Hyperbola,
   Line,
   Parabola,
@@ -23,6 +24,7 @@ import {
   Scale,
   Shear,
   Sphere,
+  SpzSplats,
   Torus,
   Transformation,
   Translation,
@@ -500,6 +502,178 @@ export function pointToThreeJS(point: Point): THREE.Points {
   geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
   const material = new THREE.PointsMaterial({ size: 0.2, color: 0x0000ff });
   return new THREE.Points(geometry, material);
+}
+
+/** `userData` key marking the group that holds Gaussian splats. */
+export const GAUSSIAN_SPLATS = "compasGaussianSplats";
+
+type SplatFileKind = "ply" | "spz";
+
+/**
+ * Return a THREE.Group that receives a Spark `SplatMesh` read from a splat file.
+ *
+ * Spark, which renders the splats, is loaded on first use, so scenes without
+ * splats don't download it. The group is returned at once and receives the
+ * `SplatMesh` when Spark has loaded; the viewer adds the `SparkRenderer` that
+ * draws it.
+ */
+function splatFileToGroup(
+  name: string,
+  fileBytes: Uint8Array,
+  kind: SplatFileKind,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.name = name;
+  group.userData[GAUSSIAN_SPLATS] = true;
+  void import("@sparkjsdev/spark")
+    .then(({ SplatMesh, SplatFileType }) => {
+      const fileType = kind === "ply" ? SplatFileType.PLY : SplatFileType.SPZ;
+      // Spark packs positions as 16-bit floats unless asked for its extended encoding,
+      // which would undo the exact positions GaussianSplats carry. SPZ positions are
+      // 24-bit fixed point and fit the packed encoding.
+      const extSplats = kind === "ply";
+      group.add(new SplatMesh({ fileBytes, fileType, extSplats }));
+    })
+    .catch((error: unknown) => {
+      console.error("Could not load the Gaussian splats.", error);
+    });
+  return group;
+}
+
+/** The highest degree of spherical harmonics Spark renders. */
+const SPARK_MAX_SH_DEGREE = 3;
+
+/**
+ * Write Gaussian splats as a binary PLY file in the layout of 3D Gaussian
+ * splatting, relative to `origin`.
+ *
+ * Positions become 32-bit floats, so they are written relative to an origin
+ * near the splats to keep their precision for georeferenced coordinates.
+ * Scales are written as natural logarithms and opacities as logits, and
+ * spherical harmonics above degree 3, which Spark does not render, are dropped.
+ *
+ * @param splats - COMPAS GaussianSplats with their attributes as flat arrays
+ * @param origin - The point the positions are written relative to
+ * @returns The bytes of the PLY file
+ */
+export function gaussianSplatsToPly(
+  splats: GaussianSplats,
+  origin: THREE.Vector3,
+): Uint8Array {
+  const count = splats.count;
+  const coefficients = (splats.degree + 1) ** 2;
+  const degree = Math.min(splats.degree, SPARK_MAX_SH_DEGREE);
+  const rest = (degree + 1) ** 2 - 1;
+  const properties = [
+    "x",
+    "y",
+    "z",
+    "f_dc_0",
+    "f_dc_1",
+    "f_dc_2",
+    ...Array.from({ length: 3 * rest }, (_, i) => `f_rest_${i}`),
+    "opacity",
+    "scale_0",
+    "scale_1",
+    "scale_2",
+    "rot_0",
+    "rot_1",
+    "rot_2",
+    "rot_3",
+  ];
+  const header = new TextEncoder().encode(
+    [
+      "ply",
+      "format binary_little_endian 1.0",
+      `element vertex ${count}`,
+      ...properties.map((property) => `property float ${property}`),
+      "end_header",
+      "",
+    ].join("\n"),
+  );
+  const stride = properties.length * 4;
+  const bytes = new Uint8Array(header.length + count * stride);
+  bytes.set(header);
+  const view = new DataView(bytes.buffer, header.length);
+  const { positions, scales, rotations, opacities, sh } = splats;
+  const offset = [origin.x, origin.y, origin.z];
+
+  for (let i = 0; i < count; i++) {
+    let byte = i * stride;
+    const write = (value: number) => {
+      view.setFloat32(byte, value, true);
+      byte += 4;
+    };
+    for (let axis = 0; axis < 3; axis++) {
+      write(positions[3 * i + axis]! - offset[axis]!);
+    }
+    const shStart = i * coefficients * 3;
+    for (let channel = 0; channel < 3; channel++) {
+      write(sh[shStart + channel]!);
+    }
+    // The reference layout stores all coefficients of a color channel together.
+    for (let channel = 0; channel < 3; channel++) {
+      for (let coefficient = 1; coefficient <= rest; coefficient++) {
+        write(sh[shStart + coefficient * 3 + channel]!);
+      }
+    }
+    const opacity = Math.min(Math.max(opacities[i]!, 1e-7), 1 - 1e-7);
+    write(Math.log(opacity / (1 - opacity)));
+    for (let axis = 0; axis < 3; axis++) {
+      write(Math.log(scales[3 * i + axis]!));
+    }
+    for (let component = 0; component < 4; component++) {
+      write(rotations[4 * i + component]!);
+    }
+  }
+  return bytes;
+}
+
+/**
+ * Convert COMPAS Gaussian splats to a THREE.Group that holds a Spark `SplatMesh`.
+ *
+ * The splats arrive as exact arrays and are handed to Spark as a PLY file. The
+ * group is placed at the center of the bounding box of the splats, and the PLY
+ * holds the positions relative to it, so georeferenced splats keep their
+ * precision on the GPU.
+ *
+ * @param splats - COMPAS GaussianSplats with their attributes as flat arrays
+ * @returns THREE.Group that will contain the splats
+ */
+export function gaussianSplatsToThreeJS(splats: GaussianSplats): THREE.Group {
+  const box = new THREE.Box3();
+  const point = new THREE.Vector3();
+  const { positions } = splats;
+  for (let i = 0; i < splats.count; i++) {
+    box.expandByPoint(
+      point.set(
+        positions[3 * i]!,
+        positions[3 * i + 1]!,
+        positions[3 * i + 2]!,
+      ),
+    );
+  }
+  const origin = box.isEmpty() ? new THREE.Vector3() : box.getCenter(point);
+  const group = splatFileToGroup(
+    splats.name,
+    gaussianSplatsToPly(splats, origin),
+    "ply",
+  );
+  group.position.copy(origin);
+  return group;
+}
+
+/**
+ * Convert COMPAS SPZ splats to a THREE.Group that holds a Spark `SplatMesh`.
+ *
+ * The SPZ file goes to Spark unchanged.
+ *
+ * @param splats - COMPAS SpzSplats carrying the bytes of an SPZ file
+ * @returns THREE.Group that will contain the splats
+ */
+export function spzSplatsToThreeJS(splats: SpzSplats): THREE.Group {
+  // Spark may hand the buffer to a worker, so give it its own copy.
+  return splatFileToGroup(splats.name, splats.spz.slice(), "spz");
 }
 
 /**
