@@ -41,6 +41,7 @@ export {
   type ViewerPlugin,
 } from "./plugins";
 export type { CameraState, ViewPreset } from "../viewer/viewer_runtime";
+export type { Projection, ViewCamera } from "../viewer/view_camera";
 export * from "../components/ui/button";
 export * from "../components/ui/checkbox";
 export * from "../components/ui/kbd";

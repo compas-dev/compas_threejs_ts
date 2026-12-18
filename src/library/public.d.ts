@@ -75,6 +75,29 @@ export interface CameraState {
   target: { x: number; y: number; z: number };
   zoom: number;
   fov: number;
+  /** With perspective, or parallel: see ViewCamera. */
+  projection: Projection;
+}
+
+/** How the camera projects the scene: with perspective, or parallel (a plan, an elevation). */
+export type Projection = "perspective" | "orthographic";
+
+/**
+ * The viewer's one camera, for both projections: a PerspectiveCamera that, while
+ * `orthographic`, projects in parallel and says so (`isOrthographicCamera`, with `left`,
+ * `right`, `top`, `bottom`). Switch it through `viewer.camera.set({ projection })`.
+ */
+export declare class ViewCamera extends THREE.PerspectiveCamera {
+  projection: Projection;
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+  setProjection(projection: Projection, distance: number): void;
+  /** The distance, in perspective, that shows as much as this parallel view. */
+  perspectiveDistance(): number;
+  /** World units per screen pixel at `depth` from the camera, for a viewport `height` px high. */
+  unitsPerPixel(depth: number, height: number): number;
 }
 
 /** A two-way message channel between a plugin's frontend and its Python half. */
@@ -113,7 +136,8 @@ export interface InteractionSession {
  * It is closer to the viewer's internals than the rest of `PluginViewer`.
  */
 export interface PluginThree {
-  readonly camera: THREE.PerspectiveCamera;
+  /** A PerspectiveCamera that can also project in parallel (`projection`): see ViewCamera. */
+  readonly camera: ViewCamera;
   readonly canvas: HTMLCanvasElement;
   /** The scene object of a backend geometry, by guid. */
   object(guid: string): THREE.Object3D | undefined;
@@ -189,8 +213,11 @@ export interface PluginViewer {
   };
   readonly camera: {
     get(): CameraState;
+    /** Also its `projection`: switching keeps what is seen. */
     set(state: Partial<CameraState>): void;
     setView(preset: ViewPreset): void;
+    /** Whether the user can turn the view; a plan view can forbid it. */
+    setRotatable(rotatable: boolean): void;
   };
   setTheme(mode: "light" | "dark"): void;
   /** Renders the current view into a new canvas (default size: the viewport's). */

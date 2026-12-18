@@ -39,6 +39,7 @@ import {
 } from "./viewer_store";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { type Projection, ViewCamera } from "./view_camera";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
 import {
   FontLoader,
@@ -74,6 +75,8 @@ export interface CameraState {
   target: { x: number; y: number; z: number };
   zoom: number;
   fov: number;
+  /** With perspective, or parallel: see ViewCamera. */
+  projection: Projection;
 }
 
 interface MaterialEntry {
@@ -106,7 +109,7 @@ const VIEW_PRESETS: Record<ViewPreset, THREE.Vector3> = {
 export class ViewerRuntime {
   readonly store: ViewerStore = createViewerStore();
   readonly scene = new THREE.Scene();
-  readonly camera: THREE.PerspectiveCamera;
+  readonly camera: ViewCamera;
   readonly renderer: THREE.WebGLRenderer;
   readonly labelRenderer = new CSS2DRenderer();
   readonly controls: OrbitControls;
@@ -187,7 +190,7 @@ export class ViewerRuntime {
     this.plugins = [...(options.plugins ?? [])];
     this.workspace = workspaceId(options.websocket);
     const { width, height } = this.getDimensions();
-    this.camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+    this.camera = new ViewCamera(60, width / height, 0.1, 1000);
     this.camera.up.set(0, 0, 1);
     this.camera.position.set(8, -15, 15);
     this.camera.layers.enable(1);
@@ -528,10 +531,12 @@ export class ViewerRuntime {
       target: this.vectorData(this.controls.target),
       zoom: this.camera.zoom,
       fov: this.camera.fov,
+      projection: this.camera.projection,
     };
   }
 
   setCamera(state: Partial<CameraState>): void {
+    if (state.projection) this.setProjection(state.projection);
     const { position, target } = state;
     if (position) this.camera.position.set(position.x, position.y, position.z);
     if (target) this.controls.target.set(target.x, target.y, target.z);
@@ -539,6 +544,29 @@ export class ViewerRuntime {
     if (state.fov !== undefined) this.camera.fov = state.fov;
     this.camera.updateProjectionMatrix();
     this.controls.update();
+  }
+
+  /** Switches the camera's projection, keeping what is seen (see ViewCamera). */
+  setProjection(projection: Projection): void {
+    if (projection === this.camera.projection) return;
+    if (projection === "perspective") {
+      // Back at the distance that shows what the parallel view's zoom showed.
+      const offset = this.camera.position.clone().sub(this.controls.target);
+      offset.setLength(this.camera.perspectiveDistance());
+      this.camera.position.copy(this.controls.target).add(offset);
+      this.camera.setProjection("perspective", offset.length());
+    } else {
+      this.camera.setProjection(
+        "orthographic",
+        this.camera.position.distanceTo(this.controls.target),
+      );
+    }
+    this.controls.update();
+  }
+
+  /** Whether the user can turn the view (the controls' rotate); a plan view can forbid it. */
+  setRotatable(rotatable: boolean): void {
+    this.controls.enableRotate = rotatable;
   }
 
   /** Renders the current view into a new canvas of this size (default: the viewport's). */
